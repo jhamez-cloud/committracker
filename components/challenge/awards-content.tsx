@@ -394,7 +394,7 @@ export function AwardsContent() {
             )}
           </div>
           <Image
-            src="/awards/concept-of-achievement-with-trophy-and-medal.png"
+            src="/award-images/concept-of-achievement-with-trophy-and-medal.png"
             alt=""
             width={500}
             height={500}

@@ -30,7 +30,7 @@ The product name is CommitTracker. The logo is provisional.
 
 - [Crossed-swords wordmark](<public/CommitTracker Crossed Swords Logo.png>)
 - [Swords of Valor wordmark](<public/CommitTracker_ Swords of Valor.png>)
-- Trophy illustration supplied in the workspace for Awards. The PNG carries this origin in its metadata. [Trophy illustration](public/awards/concept-of-achievement-with-trophy-and-medal.png)
+- Trophy illustration supplied in the workspace for Awards. The PNG carries this origin in its metadata. [Trophy illustration](public/award-images/concept-of-achievement-with-trophy-and-medal.png)
 
 ## Product Principles
 
