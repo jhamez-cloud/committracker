@@ -1,0 +1,19 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model ChallengeDayArchive {
+  challengeKey           String   @db.Char(64)
+  date                   DateTime @db.Date
+  player                 String   @db.Char(1)
+  effective              Int
+  overflowRecoveryTarget BigInt?
+  observedAt             DateTime @db.Timestamptz(3)
+
+  @@id([challengeKey, date, player])
+}
