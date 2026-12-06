@@ -1,29 +1,26 @@
-import { Geist, Geist_Mono, JetBrains_Mono } from "next/font/google"
+import type { Metadata } from "next"
+import { Geist, Geist_Mono } from "next/font/google"
+import type { ReactNode } from "react"
 
+import { ChallengeProvider } from "@/components/challenge/provider"
+import { ChallengeShell } from "@/components/challenge/shell"
 import "./globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@/lib/utils";
 
-const fontSans = Geist({
-  subsets: ["latin"],
-  variable: "--font-sans",
-})
+const sans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" })
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" })
 
-const jetbrainsMono = JetBrains_Mono({subsets:['latin'],variable:'--font-mono'})
+export const metadata: Metadata = {
+  title: { default: "CommitTracker", template: "%s | CommitTracker" },
+  description: "A two-player daily GitHub contribution challenge.",
+}
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={cn("antialiased", fontSans.variable, "font-mono", jetbrainsMono.variable)}
-    >
+    <html lang="en" className={`dark ${sans.variable} ${mono.variable}`}>
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ChallengeProvider>
+          <ChallengeShell>{children}</ChallengeShell>
+        </ChallengeProvider>
       </body>
     </html>
   )
