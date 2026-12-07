@@ -16,6 +16,9 @@ import type {
 const awardIds = [
   "streak-record",
   "monthly-champion",
+  "streak-bronze",
+  "streak-silver",
+  "streak-gold",
   "missed-2",
   "missed-3",
   "missed-4",
@@ -27,9 +30,16 @@ const awardIds = [
 ] as const
 
 export type AwardId = (typeof awardIds)[number]
+export type AwardCategory =
+  | "challenge-milestones"
+  | "continuous-streaks"
+  | "missed-days"
+  | "weekly-losses"
+
 type AwardEarn = { date: string; count: number }
 export type AwardResult = {
   id: AwardId
+  category: AwardCategory
   a: AwardEarn | null
   b: AwardEarn | null
 }
@@ -37,6 +47,21 @@ export type AwardResult = {
 export type StreakRecord = AwardEarn & { player: PlayerId }
 type PeriodKind = "week" | "month"
 const playerIds = ["a", "b"] as const
+const awardCategories: Record<AwardId, AwardCategory> = {
+  "streak-record": "challenge-milestones",
+  "monthly-champion": "challenge-milestones",
+  "streak-bronze": "continuous-streaks",
+  "streak-silver": "continuous-streaks",
+  "streak-gold": "continuous-streaks",
+  "missed-2": "missed-days",
+  "missed-3": "missed-days",
+  "missed-4": "missed-days",
+  "week-champion": "challenge-milestones",
+  "high-volume-week": "challenge-milestones",
+  "weekly-loss-2": "weekly-losses",
+  "weekly-loss-3": "weekly-losses",
+  "weekly-loss-4": "weekly-losses",
+}
 
 function emptyPeriodPlayer(): PeriodPlayerResult {
   return {
@@ -120,6 +145,12 @@ const missedAwards: Record<number, AwardId | undefined> = {
   4: "missed-4",
 }
 
+const continuousStreakAwards: Record<number, AwardId | undefined> = {
+  7: "streak-bronze",
+  15: "streak-silver",
+  30: "streak-gold",
+}
+
 const weeklyLossAwards: Record<number, AwardId | undefined> = {
   2: "weekly-loss-2",
   3: "weekly-loss-3",
@@ -158,6 +189,7 @@ export function summarizeAwards({
   }
 
   const consecutiveMisses = { a: 0, b: 0 }
+  const consecutiveMetDays = { a: 0, b: 0 }
   const daysByDate = new Map<string, DayResult>()
   for (const day of days) {
     daysByDate.set(day.date, day)
@@ -167,6 +199,14 @@ export function summarizeAwards({
         raw === 0 && status === "missed" ? consecutiveMisses[player] + 1 : 0
       const award = missedAwards[consecutiveMisses[player]]
       if (award) earn(award, player, day.date)
+
+      if (status === "met") {
+        consecutiveMetDays[player] += 1
+        const streakAward = continuousStreakAwards[consecutiveMetDays[player]]
+        if (streakAward) earn(streakAward, player, day.date)
+      } else if (status !== "pending") {
+        consecutiveMetDays[player] = 0
+      }
     }
   }
 
@@ -201,6 +241,7 @@ export function summarizeAwards({
 
   return awardIds.map((id) => ({
     id,
+    category: awardCategories[id],
     a: awards.a[id] ?? null,
     b: awards.b[id] ?? null,
   }))

@@ -7,7 +7,7 @@ import {
   type StreakRecord,
 } from "./challenge-records"
 
-export type { AwardId, AwardResult } from "./challenge-records"
+export type { AwardCategory, AwardId, AwardResult } from "./challenge-records"
 
 export type PlayerId = "a" | "b"
 export type ChallengeState = "upcoming" | "live" | "finished"

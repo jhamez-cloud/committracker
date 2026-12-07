@@ -29,7 +29,7 @@ Open [http://localhost:3000](http://localhost:3000). Use **Refresh** in the head
 | `/` Calendar and timeline | Switch months or alternate between the month grid and a daily timeline. Each day shows both raw counts and marks the winner using the capped counts. Select a date and switch between Day and Week in **Activity details** to inspect totals, points, streaks, and recovery. |
 | `/stats` Stats | Compare challenge totals, wins, goal days, missed days, and streaks. Group the period chart by week or month and select a metric or period for a breakdown. |
 | `/stats` Heatmaps | Compare both players across the same date range. Week columns start on Monday, each weekday has a row, and month labels align with the cells where the month starts. Click a date or use the arrow keys to inspect both players' counts. |
-| `/awards` Awards | Browse all ten achievements or filter by player. The summary counts distinct unlocked awards. A repeated unlock shows a multiplier such as **×2** beside that player's name and displays the most recent earn date. |
+| `/awards` Awards | Browse all 13 achievements across Challenge milestones, Continuous Streaks, Missed days, and Weekly losses, or filter by player. The summary counts distinct unlocked awards across all categories. A repeated unlock shows a multiplier such as **×2** beside that player's name and displays the most recent earn date. |
 
 The scoreboard's month grid and activity panel share a bottom edge on desktop. The Stats comparison cards also align on desktop. Panels stack on narrow screens. The LightTunnel backdrop spans the page width behind the shared shell and uses a static treatment on small screens or when reduced motion is enabled.
 
@@ -78,13 +78,14 @@ Each award has one card with separate results for the two players. A first earn 
 | Award | Unlock condition |
 | --- | --- |
 | Streak Record | Hold the outright longest streak of daily goals met with complete challenge data. |
+| Bronze, Silver, and Gold Streak | Meet `DAILY_GOAL` on 7, 15, and 30 consecutive UTC days, respectively. |
 | Monthly Champion | Win a completed month on effective contributions. |
 | Weekly Champion | Win a completed week on points. |
 | High-Volume Week | Record at least five raw contributions on each day of a full, completed seven-day week. |
 | 2, 3, and 4 Missed Days | Reach the respective threshold of consecutive closed days with zero raw contributions. |
 | 2, 3, and 4 Weekly Losses | Reach the respective threshold of consecutive completed rounds lost on points. A draw, win, or unconfirmed result breaks the loss streak. |
 
-Each threshold counts once per qualifying run. A four-day miss run earns the two-, three-, and four-day awards once each. Repeating the run earns each again. Weekly and monthly wins can accumulate across rounds. The API derives awards from the scored history on every snapshot, so corrected GitHub activity can change the result.
+Each threshold counts once per qualifying run. A 30-day goal streak earns Bronze on day 7, Silver on day 15, and Gold on day 30; continuing the same streak does not repeat those earns. A later streak after a closed Missed or Unavailable date can earn each tier again, updating its count and most recent date. A four-day miss run earns the two-, three-, and four-day awards once each. Repeating the run earns each again. Weekly and monthly wins can accumulate across rounds. The API derives awards from the scored history on every snapshot, so corrected GitHub activity can change the result.
 
 ## Data workflow
 
@@ -154,7 +155,7 @@ flowchart TD
 | `days`, `today` | Raw and effective counts, per-player status and points, day winner, and recovery details. `today` is null outside the active challenge. |
 | `weeks`, `months` | UTC boundaries, completion flags, per-player totals, and round winners |
 | `leader`, `pointGap`, `standingsComplete` | Points difference and ranking from available data, plus whether all scored dates are known |
-| `awards` | Per-award results for both players. `count` is the number of earns, or the streak length for Streak Record. `date` is the latest earn date or the date the record was set. |
+| `awards` | Per-award results for both players, including the category (`challenge-milestones`, `continuous-streaks`, `missed-days`, or `weekly-losses`). `count` is the number of earns, or the streak length for Streak Record. `date` is the latest earn date or the date the record was set. |
 | `errors` | User-facing messages about unavailable or incomplete activity |
 
 ## Project layout

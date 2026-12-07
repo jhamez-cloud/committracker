@@ -345,6 +345,112 @@ describe("completed rounds and awards", () => {
     })
   })
 
+  it.each([
+    [6, [null, null, null]],
+    [7, [{ count: 1, date: addUtcDays(start, 6) }, null, null]],
+    [14, [{ count: 1, date: addUtcDays(start, 6) }, null, null]],
+    [
+      15,
+      [
+        { count: 1, date: addUtcDays(start, 6) },
+        { count: 1, date: addUtcDays(start, 14) },
+        null,
+      ],
+    ],
+    [
+      29,
+      [
+        { count: 1, date: addUtcDays(start, 6) },
+        { count: 1, date: addUtcDays(start, 14) },
+        null,
+      ],
+    ],
+    [
+      30,
+      [
+        { count: 1, date: addUtcDays(start, 6) },
+        { count: 1, date: addUtcDays(start, 14) },
+        { count: 1, date: addUtcDays(start, 29) },
+      ],
+    ],
+    [
+      35,
+      [
+        { count: 1, date: addUtcDays(start, 6) },
+        { count: 1, date: addUtcDays(start, 14) },
+        { count: 1, date: addUtcDays(start, 29) },
+      ],
+    ],
+  ])("earns streak tiers on day %i of one run", (dayCount, expected) => {
+    const result = score(
+      addUtcDays(start, dayCount - 1),
+      Array<number>(dayCount).fill(1)
+    )
+    expect([
+      award(result, "streak-bronze")?.a ?? null,
+      award(result, "streak-silver")?.a ?? null,
+      award(result, "streak-gold")?.a ?? null,
+    ]).toEqual(expected)
+  })
+
+  it("counts streak tiers once per run and updates dates on later qualifying runs", () => {
+    const firstRun = Array<number>(30).fill(1)
+    const secondRun = Array<number>(15).fill(1)
+    const result = score(
+      addUtcDays(start, 46),
+      [...firstRun, 0, ...secondRun, 0]
+    )
+
+    expect(award(result, "streak-bronze")?.a).toEqual({
+      count: 2,
+      date: addUtcDays(start, 37),
+    })
+    expect(award(result, "streak-silver")?.a).toEqual({
+      count: 2,
+      date: addUtcDays(start, 45),
+    })
+    expect(award(result, "streak-gold")?.a).toEqual({
+      count: 1,
+      date: addUtcDays(start, 29),
+    })
+  })
+
+  it("preserves a streak through the pending current day without repeating a tier", () => {
+    const dayCount = 8
+    const result = score(
+      addUtcDays(start, dayCount - 1),
+      [...Array<number>(7).fill(1), 0]
+    )
+
+    expect(result.days.at(-1)?.a.status).toBe("pending")
+    expect(result.players.a.currentStreak).toBe(7)
+    expect(award(result, "streak-bronze")?.a).toEqual({
+      count: 1,
+      date: addUtcDays(start, 6),
+    })
+  })
+
+  it("breaks verified streaks at unavailable dates and leaves hidden tiers unconfirmed", () => {
+    const firstDay = start
+    const unknownDay = addUtcDays(start, 6)
+    const result = scoreChallenge({
+      config: challengeConfig,
+      now: new Date(`${addUtcDays(start, 7)}T00:00:00Z`),
+      activity: {
+        a: {
+          counts: countsByDay([1, 1, 1, 1, 1, 1, 1, 1], firstDay),
+          unavailableDates: new Set([unknownDay]),
+        },
+        b: { counts: new Map() },
+      },
+    })
+
+    expect(result.standingsComplete).toBe(false)
+    expect(result.players.a.currentStreak).toBe(1)
+    expect(award(result, "streak-bronze")?.a).toBeNull()
+    expect(award(result, "streak-silver")?.a).toBeNull()
+  })
+
   it("counts weekly titles, full weeks of at least five raw each day, and consecutive losses", () => {
     const a = Array<number>(34).fill(5).concat(4)
     const result = score("2027-01-11", a, [], { START_DATE: "2026-12-07" })

@@ -202,6 +202,8 @@ Simple rounded rectangles hold data. Standard panels use a 1.05 rem radius and c
 - **Activity detail** keeps each player’s figures in its own inset panel. HoloCard layers a subtle foil effect over the shared gradient for populated periods.
 - **Countdowns** hold the day, week, and challenge clocks in one row. Their counter digits roll in place on value changes at a 0.24 s duration setting and respect reduced-motion preferences.
 - **Stats** pairs player bars for weekly and monthly comparisons. GitHub handles wrap in the comparison table headers, with avatars from 1280 px. Heatmaps label all seven weekday rows and align each month name with its first visible week. Heatmap cells increase the tint with contribution count, hatch days with unavailable data, and use dashed borders for future days.
-- **Award cards** pair a circular relief-style medal with the achievement name and criteria. Player rows show the earned or locked state in text. Repeat earns display an amber multiplier beside the player. Earned medals use category tones. Locked medals use neutral slate.
+- **Award cards** pair a circular relief-style medal with the achievement name and criteria. Player rows show the earned or locked state in text. Repeat earns display an amber multiplier beside the player. Earned medals use category tones. Locked medals use neutral slate. Continuous Streaks have a dedicated section with restrained bronze, silver, and gold medal accents in tier order.
 
 The unlocked-awards panel displays the supplied trophy illustration from 640 px. [Illustration provenance](PRODUCT.md#evidence-on-hand)
+
+The Awards page keeps its category groups aligned with the shared card grid: one column below 540 px, two from 540 px, and up to four at desktop widths. The three Continuous Streaks cards use the existing responsive breakpoints and card treatment.
