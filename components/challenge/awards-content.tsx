@@ -30,7 +30,12 @@ import {
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { challengeConfig } from "@/config/challenge"
-import type { AwardId, AwardResult, PlayerId } from "@/lib/scoring"
+import type {
+  AwardCategory,
+  AwardId,
+  AwardResult,
+  PlayerId,
+} from "@/lib/scoring"
 
 const playerIds = ["a", "b"] as const
 const earnedDate = new Intl.DateTimeFormat("en-US", {
@@ -42,6 +47,12 @@ const earnedDate = new Intl.DateTimeFormat("en-US", {
 const number = new Intl.NumberFormat("en-US")
 
 const medalColors = {
+  bronze:
+    "border-[#c58d68]/55 bg-[radial-gradient(circle_at_35%_22%,#a76a45,#563a2b_64%,#30241f)] text-[#f4d0b1]",
+  silver:
+    "border-[#c3d0df]/55 bg-[radial-gradient(circle_at_35%_22%,#8d9daf,#46566b_64%,#28313d)] text-[#e2ecf6]",
+  gold:
+    "border-[#f6cd82]/60 bg-[radial-gradient(circle_at_35%_22%,#b58a3d,#5c4828_64%,#332a20)] text-[#ffe7a9]",
   amber:
     "border-[#efbb6f]/55 bg-[radial-gradient(circle_at_35%_22%,#a8632e,#49301e_64%,#2b211d)] text-[#ffe0a0]",
   blue: "border-[#83cfff]/55 bg-[radial-gradient(circle_at_35%_22%,#397aa3,#243e68_64%,#202740)] text-[#c3edff]",
@@ -63,6 +74,7 @@ type AwardDefinition = {
 const awardGroups = [
   {
     title: "Challenge milestones",
+    category: "challenge-milestones",
     awards: [
       {
         id: "streak-record",
@@ -97,7 +109,35 @@ const awardGroups = [
     ],
   },
   {
+    title: "Continuous Streaks",
+    category: "continuous-streaks",
+    awards: [
+      {
+        id: "streak-bronze",
+        title: "Bronze Streak",
+        criteria: "Meet the daily goal on 7 consecutive UTC days.",
+        icon: Medal,
+        tone: "bronze",
+      },
+      {
+        id: "streak-silver",
+        title: "Silver Streak",
+        criteria: "Meet the daily goal on 15 consecutive UTC days.",
+        icon: Medal,
+        tone: "silver",
+      },
+      {
+        id: "streak-gold",
+        title: "Gold Streak",
+        criteria: "Meet the daily goal on 30 consecutive UTC days.",
+        icon: Medal,
+        tone: "gold",
+      },
+    ],
+  },
+  {
     title: "Missed days",
+    category: "missed-days",
     awards: [
       {
         id: "missed-2",
@@ -124,6 +164,7 @@ const awardGroups = [
   },
   {
     title: "Weekly losses",
+    category: "weekly-losses",
     awards: [
       {
         id: "weekly-loss-2",
@@ -153,6 +194,7 @@ const awardGroups = [
   },
 ] as const satisfies readonly {
   title: string
+  category: AwardCategory
   awards: readonly AwardDefinition[]
 }[]
 
@@ -226,7 +268,7 @@ function AwardCard({
               className="flex min-h-11 min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-2 sm:px-5"
             >
               <span
-                className={`flex min-w-0 items-center gap-1.5 text-xs font-semibold [overflow-wrap:anywhere] ${id === "a" ? "text-player-a" : "text-player-b"}`}
+                className={`flex min-w-0 items-center gap-1.5 text-xs font-semibold wrap-anywhere ${id === "a" ? "text-player-a" : "text-player-b"}`}
               >
                 <span
                   className="size-1.5 shrink-0 rounded-full bg-current"
@@ -357,7 +399,7 @@ export function AwardsContent() {
                         {login.slice(0, 2).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">
+                    <span className="min-w-0 text-sm font-semibold wrap-anywhere">
                       {login}
                     </span>
                     {initialLoading ? (
