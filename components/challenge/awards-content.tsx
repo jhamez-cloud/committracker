@@ -268,7 +268,7 @@ function AwardCard({
               className="flex min-h-11 min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-2 sm:px-5"
             >
               <span
-                className={`flex min-w-0 items-center gap-1.5 text-xs font-semibold [overflow-wrap:anywhere] ${id === "a" ? "text-player-a" : "text-player-b"}`}
+                className={`flex min-w-0 items-center gap-1.5 text-xs font-semibold wrap-anywhere ${id === "a" ? "text-player-a" : "text-player-b"}`}
               >
                 <span
                   className="size-1.5 shrink-0 rounded-full bg-current"
@@ -399,7 +399,7 @@ export function AwardsContent() {
                         {login.slice(0, 2).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">
+                    <span className="min-w-0 text-sm font-semibold wrap-anywhere">
                       {login}
                     </span>
                     {initialLoading ? (

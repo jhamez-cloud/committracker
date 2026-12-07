@@ -258,10 +258,10 @@ export function StatsPeriods({ data }: { data: ChallengeResponse }) {
                   className="flex min-w-0 items-center gap-1.5 text-muted-foreground"
                 >
                   <span
-                    className={`size-2 shrink-0 rounded-[0.125rem] ${id === "a" ? "bg-player-a" : "bg-player-b"}`}
+                    className={`size-2 shrink-0 rounded-xs ${id === "a" ? "bg-player-a" : "bg-player-b"}`}
                     aria-hidden="true"
                   />
-                  <span className="[overflow-wrap:anywhere]">
+                  <span className="wrap-anywhere">
                     {data.players[id].login}
                   </span>
                 </span>
