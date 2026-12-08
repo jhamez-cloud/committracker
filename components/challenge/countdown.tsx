@@ -58,13 +58,6 @@ export function ChallengeCountdown({ config }: { config: ChallengeConfig }) {
             ) : (
               <Counter
                 value={Math.ceil(Math.max(0, until - now) / hour)}
-                format={{ useGrouping: false }}
-                fontSize="1.125rem"
-                duration={0.24}
-                stagger={0}
-                bounce={0}
-                motionBlur={false}
-                intro={false}
               />
             )}
             <span className="text-xs text-muted-foreground" aria-label="hours">

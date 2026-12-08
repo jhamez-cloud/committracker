@@ -39,10 +39,6 @@ export function ChallengeTunnel() {
           tunnelOpacity={0.13}
           brightness={0.65}
           opacity={0.36}
-          colorVariance={false}
-          mouseInteraction={false}
-          clickSurge={false}
-          intro={false}
         />
       ) : null}
     </div>

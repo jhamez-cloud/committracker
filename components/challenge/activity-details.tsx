@@ -2,7 +2,7 @@
 
 import { CalendarRange, ScanLine } from "lucide-react"
 import { lazy, Suspense, useState } from "react"
-import type { CSSProperties, ReactNode } from "react"
+import type { ReactNode } from "react"
 
 import { displayCount, displayDate } from "@/components/challenge/format"
 import { scoreboardPlayers } from "@/components/challenge/scoreboard-panels"
@@ -16,7 +16,6 @@ function DetailFallback({ children }: { children?: ReactNode }) {
 }
 
 const HoloCard = lazy(() => import("@/components/HoloCard"))
-const holoStyle = { "--hc-w": "100%" } as CSSProperties
 
 export function ActivityDetails({
   data,
@@ -207,17 +206,12 @@ export function ActivityDetails({
       {period && !loading ? (
         <Suspense fallback={<DetailFallback>{content}</DetailFallback>}>
           <HoloCard
-            preset="swirl"
-            idle={false}
-            shadow={false}
             tiltMax={3}
-            hoverScale={1}
             intensity={0.2}
             glare={0.15}
             frame={2}
             foilColor="#7edcf6"
             className="holo-details"
-            style={holoStyle}
           >
             {content}
           </HoloCard>
