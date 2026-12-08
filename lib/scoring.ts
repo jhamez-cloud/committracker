@@ -10,7 +10,7 @@ import {
 export type { AwardCategory, AwardId, AwardResult } from "./challenge-records"
 
 export type PlayerId = "a" | "b"
-export type ChallengeState = "upcoming" | "live" | "finished"
+type ChallengeState = "upcoming" | "live" | "finished"
 type Winner = PlayerId | "draw"
 
 export type PlayerActivity = {
