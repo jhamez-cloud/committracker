@@ -30,7 +30,7 @@ export async function GET() {
       ? await unstable_cache(
           load,
           [
-            "challenge-archive",
+            "challenge-archive-v2",
             JSON.stringify(challengeConfig),
             day,
             createHash("sha256")

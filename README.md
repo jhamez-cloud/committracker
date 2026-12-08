@@ -29,7 +29,7 @@ Open [http://localhost:3000](http://localhost:3000). Use **Refresh** in the head
 | `/` Calendar and timeline | Switch months or alternate between the month grid and a daily timeline. Each day shows both raw counts and marks the winner using the capped counts. Select a date and switch between Day and Week in **Activity details** to inspect totals, points, streaks, and recovery. |
 | `/stats` Stats | Compare challenge totals, wins, goal days, missed days, and streaks. Group the period chart by week or month and select a metric or period for a breakdown. |
 | `/stats` Heatmaps | Compare both players across the same date range. Week columns start on Monday, each weekday has a row, and month labels align with the cells where the month starts. Click a date or use the arrow keys to inspect both players' counts. |
-| `/awards` Awards | Browse all 13 achievements across Challenge milestones, Continuous Streaks, Missed days, and Weekly losses, or filter by player. The summary counts distinct unlocked awards across all categories. A repeated unlock shows a multiplier such as **×2** beside that player's name and displays the most recent earn date. |
+| `/awards` Awards | Browse all 27 achievements across six categories or filter by player. The summary counts distinct unlocked awards across all categories. A repeated unlock shows a multiplier such as **×2** beside that player's name and displays the most recent earn date. |
 
 The scoreboard's month grid and activity panel share a bottom edge on desktop. The Stats comparison cards also align on desktop. Panels stack on narrow screens. The LightTunnel backdrop spans the page width behind the shared shell and uses a static treatment on small screens or when reduced motion is enabled.
 
@@ -86,6 +86,34 @@ Each award has one card with separate results for the two players. A first earn 
 | 2, 3, and 4 Weekly Losses | Reach the respective threshold of consecutive completed rounds lost on points. A draw, win, or unconfirmed result breaks the loss streak. |
 
 Each threshold counts once per qualifying run. A 30-day goal streak earns Bronze on day 7, Silver on day 15, and Gold on day 30; continuing the same streak does not repeat those earns. A later streak after a closed Missed or Unavailable date can earn each tier again, updating its count and most recent date. A four-day miss run earns the two-, three-, and four-day awards once each. Repeating the run earns each again. Weekly and monthly wins can accumulate across rounds. The API derives awards from the scored history on every snapshot, so corrected GitHub activity can change the result.
+
+### Contribution milestones
+
+Each player earns a milestone once, on the first UTC date their known challenge total reaches the threshold. Contribution milestones and daily bursts use uncapped GitHub contribution counts, including today's known activity.
+
+| Challenge total | Award |
+| ---: | --- |
+| 64 | 64-Bit Architect |
+| 100 | Century Script |
+| 128 | ASCII Artisan |
+| 256 | 8-Bit Veteran |
+| 500 | Half-Kilo Hacker |
+| 1,024 | 1KB Committer |
+| 2,048 | Buffer Boss |
+| 4,096 | Page Frame |
+| 5,000 | Core Maintainer |
+| 8,192 | 8KB Overclock |
+| 10,000 | Root Access |
+
+### Daily contribution bursts
+
+A player earns each tier they reach once per UTC day. A day with 64 contributions earns all three tiers. Each later qualifying day adds to the respective multiplier.
+
+| Contributions in one day | Award |
+| ---: | --- |
+| 16 or more | Hex Burst |
+| 32 or more | Double Word (DWORD) |
+| 64 or more | Thread Ripper |
 
 ## Data workflow
 
@@ -155,7 +183,7 @@ flowchart TD
 | `days`, `today` | Raw and effective counts, per-player status and points, day winner, and recovery details. `today` is null outside the active challenge. |
 | `weeks`, `months` | UTC boundaries, completion flags, per-player totals, and round winners |
 | `leader`, `pointGap`, `standingsComplete` | Points difference and ranking from available data, plus whether all scored dates are known |
-| `awards` | Per-award results for both players, including the category (`challenge-milestones`, `continuous-streaks`, `missed-days`, or `weekly-losses`). `count` is the number of earns, or the streak length for Streak Record. `date` is the latest earn date or the date the record was set. |
+| `awards` | Per-award results for both players and the category identifier (`challenge-milestones`, `continuous-streaks`, `contribution-milestones`, `daily-bursts`, `missed-days`, or `weekly-losses`). `count` is the number of earns, or the streak length for Streak Record. `date` is the latest earn date or the date the record was set. |
 | `errors` | User-facing messages about unavailable or incomplete activity |
 
 ## Project layout
@@ -172,6 +200,7 @@ flowchart TD
 | `lib/scoring-archive.ts`, `lib/prisma-scoring-archive.ts` | Historical fallback and Prisma Postgres storage |
 | `prisma/`, `prisma7.config.ts` | Archive schema, migrations, and Prisma CLI configuration |
 | `lib/scoring.ts`, `lib/challenge-records.ts` | Deterministic day scoring, standings, recovery, round totals, and awards |
+| `lib/contribution-awards.ts` | Shared titles and thresholds for contribution milestones and daily bursts |
 | `lib/challenge-dates.ts` | UTC date helpers |
 | `lib/*.test.ts` | Scoring and GitHub data tests |
 | `DESIGN.md` | Visual system and responsive layout |

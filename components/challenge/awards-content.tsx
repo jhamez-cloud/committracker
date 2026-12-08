@@ -4,15 +4,29 @@ import { useState } from "react"
 import Image from "next/image"
 import {
   AlarmClockOff,
+  Binary,
+  Braces,
   CalendarMinus,
+  CaseSensitive,
+  CircuitBoard,
+  FileStack,
   FlagOff,
   Flame,
+  Gauge,
+  GitCommitHorizontal,
+  Hexagon,
+  KeyRound,
+  Layers2,
   Lock,
   Medal,
+  MemoryStick,
   Moon,
   MoonStar,
+  Network,
+  Terminal,
   TrendingDown,
   Trophy,
+  Wrench,
   Zap,
   type LucideIcon,
 } from "lucide-react"
@@ -30,6 +44,10 @@ import {
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { challengeConfig } from "@/config/challenge"
+import {
+  contributionAwardGroups,
+  type ContributionAwardId,
+} from "@/lib/contribution-awards"
 import type {
   AwardCategory,
   AwardId,
@@ -70,6 +88,23 @@ type AwardDefinition = {
   icon: LucideIcon
   tone: keyof typeof medalColors
 }
+
+const contributionAwardMedals = {
+  "64-bit-architect": { icon: CircuitBoard, tone: "blue" },
+  "century-script": { icon: Braces, tone: "green" },
+  "ascii-artisan": { icon: CaseSensitive, tone: "purple" },
+  "8-bit-veteran": { icon: Binary, tone: "bronze" },
+  "half-kilo-hacker": { icon: Terminal, tone: "amber" },
+  "1kb-committer": { icon: GitCommitHorizontal, tone: "blue" },
+  "buffer-boss": { icon: MemoryStick, tone: "purple" },
+  "page-frame": { icon: FileStack, tone: "silver" },
+  "core-maintainer": { icon: Wrench, tone: "green" },
+  "8kb-overclock": { icon: Gauge, tone: "rose" },
+  "root-access": { icon: KeyRound, tone: "gold" },
+  "hex-burst": { icon: Hexagon, tone: "amber" },
+  "double-word": { icon: Layers2, tone: "purple" },
+  "thread-ripper": { icon: Network, tone: "gold" },
+} satisfies Record<ContributionAwardId, Pick<AwardDefinition, "icon" | "tone">>
 
 const awardGroups = [
   {
@@ -135,6 +170,22 @@ const awardGroups = [
       },
     ],
   },
+  ...contributionAwardGroups.map(({ title, category, awards }) => ({
+    title,
+    category,
+    awards: awards.map(({ id, title, threshold }) => {
+      const count = number.format(threshold)
+      return {
+        id,
+        title,
+        criteria:
+          category === "daily-bursts"
+            ? `Log ${count}+ contributions in one UTC day.`
+            : `Reach ${count} total contributions during the challenge.`,
+        ...contributionAwardMedals[id],
+      }
+    }),
+  })),
   {
     title: "Missed days",
     category: "missed-days",
@@ -447,7 +498,7 @@ export function AwardsContent() {
 
         {awardGroups.map((group) => (
           <section
-            key={group.title}
+            key={group.category}
             aria-label={group.title}
             className="space-y-3"
           >
@@ -455,7 +506,7 @@ export function AwardsContent() {
               {group.title}
             </h2>
             <div
-              className={`grid gap-3 min-[540px]:grid-cols-2 sm:gap-4 ${group.awards.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}
+              className={`grid gap-3 min-[540px]:grid-cols-2 sm:gap-4 ${group.awards.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}
             >
               {group.awards.map((award) => (
                 <AwardCard

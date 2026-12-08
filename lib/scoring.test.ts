@@ -512,6 +512,90 @@ describe("completed rounds and awards", () => {
   )
 })
 
+describe("contribution awards", () => {
+  it.each([
+    ["64-bit-architect", 64],
+    ["century-script", 100],
+    ["ascii-artisan", 128],
+    ["8-bit-veteran", 256],
+    ["half-kilo-hacker", 500],
+    ["1kb-committer", 1_024],
+    ["buffer-boss", 2_048],
+    ["page-frame", 4_096],
+    ["core-maintainer", 5_000],
+    ["8kb-overclock", 8_192],
+    ["root-access", 10_000],
+  ] as const)("earns %s once at %i uncapped contributions", (id, threshold) => {
+    const below = threshold - 1
+    const firstDay = score(start, [below], [below])
+    expect(award(firstDay, id)).toEqual({
+      id,
+      category: "contribution-milestones",
+      a: null,
+      b: null,
+    })
+
+    const lastDay = addUtcDays(start, 2)
+    const result = score(lastDay, [below, 1, 5], [below, 0, 1])
+    expect(award(result, id)).toMatchObject({
+      a: { date: addUtcDays(start, 1), count: 1 },
+      b: { date: lastDay, count: 1 },
+    })
+  })
+
+  it.each([
+    ["hex-burst", 16],
+    ["double-word", 32],
+    ["thread-ripper", 64],
+  ] as const)("%s stacks at %i contributions per day", (id, threshold) => {
+    const below = threshold - 1
+    const lastDay = addUtcDays(start, 3)
+    const result = score(
+      lastDay,
+      [below, threshold, below, threshold + 1],
+      [below, 0, threshold, below]
+    )
+
+    expect(award(result, id)).toEqual({
+      id,
+      category: "daily-bursts",
+      a: { date: lastDay, count: 2 },
+      b: { date: addUtcDays(start, 2), count: 1 },
+    })
+  })
+
+  it("earns every qualifying burst tier on the current day", () => {
+    const result = score(start, [64])
+
+    for (const id of ["hex-burst", "double-word", "thread-ripper"] as const) {
+      expect(award(result, id)?.a).toEqual({ date: start, count: 1 })
+    }
+  })
+
+  it("uses known counts within the scored challenge dates", () => {
+    const today = addUtcDays(start, 2)
+    const result = scoreChallenge({
+      config: challengeConfig,
+      now: new Date(`${today}T12:00:00Z`),
+      activity: {
+        a: {
+          counts: countsByDay([1_000, 60, 64, 4, 100], addUtcDays(start, -1)),
+          unavailableDates: new Set([addUtcDays(start, 1)]),
+        },
+        b: { counts: new Map() },
+      },
+    })
+
+    expect(award(result, "64-bit-architect")?.a).toEqual({
+      date: today,
+      count: 1,
+    })
+    expect(award(result, "century-script")?.a).toBeNull()
+    expect(award(result, "hex-burst")?.a).toEqual({ date: start, count: 1 })
+    expect(award(result, "thread-ripper")?.a).toBeNull()
+  })
+})
+
 describe("incomplete GitHub data", () => {
   it("shows partial scores without a day win, inferred streak, or speculative recovery target", () => {
     const result = scoreChallenge({
