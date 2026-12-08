@@ -5,6 +5,11 @@ import {
   startOfUtcWeek,
   utcDate,
 } from "./challenge-dates"
+import {
+  contributionAwardGroups,
+  contributionMilestones,
+  dailyBursts,
+} from "./contribution-awards"
 import type {
   DayPlayerResult,
   DayResult,
@@ -13,28 +18,27 @@ import type {
   PlayerId,
 } from "./scoring"
 
-const awardIds = [
-  "streak-record",
-  "monthly-champion",
-  "streak-bronze",
-  "streak-silver",
-  "streak-gold",
-  "missed-2",
-  "missed-3",
-  "missed-4",
-  "week-champion",
-  "high-volume-week",
-  "weekly-loss-2",
-  "weekly-loss-3",
-  "weekly-loss-4",
+const awardCatalog = [
+  { id: "streak-record", category: "challenge-milestones" },
+  { id: "monthly-champion", category: "challenge-milestones" },
+  { id: "streak-bronze", category: "continuous-streaks" },
+  { id: "streak-silver", category: "continuous-streaks" },
+  { id: "streak-gold", category: "continuous-streaks" },
+  { id: "missed-2", category: "missed-days" },
+  { id: "missed-3", category: "missed-days" },
+  { id: "missed-4", category: "missed-days" },
+  { id: "week-champion", category: "challenge-milestones" },
+  { id: "high-volume-week", category: "challenge-milestones" },
+  { id: "weekly-loss-2", category: "weekly-losses" },
+  { id: "weekly-loss-3", category: "weekly-losses" },
+  { id: "weekly-loss-4", category: "weekly-losses" },
+  ...contributionAwardGroups.flatMap(({ category, awards }) =>
+    awards.map(({ id }) => ({ id, category }))
+  ),
 ] as const
 
-export type AwardId = (typeof awardIds)[number]
-export type AwardCategory =
-  | "challenge-milestones"
-  | "continuous-streaks"
-  | "missed-days"
-  | "weekly-losses"
+export type AwardId = (typeof awardCatalog)[number]["id"]
+export type AwardCategory = (typeof awardCatalog)[number]["category"]
 
 type AwardEarn = { date: string; count: number }
 export type AwardResult = {
@@ -47,21 +51,6 @@ export type AwardResult = {
 export type StreakRecord = AwardEarn & { player: PlayerId }
 type PeriodKind = "week" | "month"
 const playerIds = ["a", "b"] as const
-const awardCategories: Record<AwardId, AwardCategory> = {
-  "streak-record": "challenge-milestones",
-  "monthly-champion": "challenge-milestones",
-  "streak-bronze": "continuous-streaks",
-  "streak-silver": "continuous-streaks",
-  "streak-gold": "continuous-streaks",
-  "missed-2": "missed-days",
-  "missed-3": "missed-days",
-  "missed-4": "missed-days",
-  "week-champion": "challenge-milestones",
-  "high-volume-week": "challenge-milestones",
-  "weekly-loss-2": "weekly-losses",
-  "weekly-loss-3": "weekly-losses",
-  "weekly-loss-4": "weekly-losses",
-}
 
 function emptyPeriodPlayer(): PeriodPlayerResult {
   return {
@@ -190,6 +179,7 @@ export function summarizeAwards({
 
   const consecutiveMisses = { a: 0, b: 0 }
   const consecutiveMetDays = { a: 0, b: 0 }
+  const contributionTotals = { a: 0, b: 0 }
   const daysByDate = new Map<string, DayResult>()
   for (const day of days) {
     daysByDate.set(day.date, day)
@@ -206,6 +196,21 @@ export function summarizeAwards({
         if (streakAward) earn(streakAward, player, day.date)
       } else if (status !== "pending") {
         consecutiveMetDays[player] = 0
+      }
+
+      if (raw === null) continue
+
+      // Volume awards use the uncapped count. Milestones earn only on crossing.
+      const previousTotal = contributionTotals[player]
+      const total = previousTotal + raw
+      contributionTotals[player] = total
+      for (const { id, threshold } of contributionMilestones.awards) {
+        if (previousTotal < threshold && total >= threshold) {
+          earn(id, player, day.date)
+        }
+      }
+      for (const { id, threshold } of dailyBursts.awards) {
+        if (raw >= threshold) earn(id, player, day.date)
       }
     }
   }
@@ -239,9 +244,9 @@ export function summarizeAwards({
     }
   }
 
-  return awardIds.map((id) => ({
+  return awardCatalog.map(({ id, category }) => ({
     id,
-    category: awardCategories[id],
+    category,
     a: awards.a[id] ?? null,
     b: awards.b[id] ?? null,
   }))

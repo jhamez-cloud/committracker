@@ -167,6 +167,12 @@ describe("GitHub challenge data", () => {
     expect(
       restored.awards.find((award) => award.id === "week-champion")?.a?.count
     ).toBe(3)
+    expect(
+      restored.awards.find((award) => award.id === "hex-burst")?.a
+    ).toEqual({
+      date: "2026-12-08",
+      count: 2,
+    })
     expect(restored.errors).toHaveLength(1)
     expect(archive.record).toHaveBeenCalledTimes(1)
   })
